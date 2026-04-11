@@ -1,0 +1,98 @@
+"use client"
+
+import { useState } from "react"
+import ReactMarkdown from "react-markdown"
+import rehypeHighlight from "rehype-highlight"
+import { Copy, Check, User, Bot } from "lucide-react"
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import type { Message } from "@/types"
+
+interface MessageBubbleProps {
+  message: Message
+  isStreaming?: boolean
+}
+
+export function MessageBubble({ message, isStreaming = false }: MessageBubbleProps) {
+  const isUser = message.role === "user"
+
+  return (
+    <div
+      className={cn(
+        "flex gap-3 max-w-[85%]",
+        isUser ? "ml-auto flex-row-reverse" : "mr-auto",
+      )}
+    >
+      <div
+        className={cn(
+          "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+          isUser
+            ? "bg-primary text-primary-foreground"
+            : "bg-muted text-muted-foreground",
+        )}
+        aria-hidden="true"
+      >
+        {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+      </div>
+      <div
+        className={cn(
+          "rounded-2xl px-4 py-3 text-sm leading-relaxed",
+          isUser
+            ? "bg-primary text-primary-foreground"
+            : "bg-muted text-foreground",
+        )}
+      >
+        {isUser ? (
+          <p className="whitespace-pre-wrap">{message.content}</p>
+        ) : (
+          <div className="prose prose-sm dark:prose-invert max-w-none">
+            <ReactMarkdown
+              rehypePlugins={[rehypeHighlight]}
+              components={{
+                pre({ children, ...props }) {
+                  return (
+                    <div className="relative group">
+                      <CopyButton content={String(children)} />
+                      <pre {...props}>{children}</pre>
+                    </div>
+                  )
+                },
+              }}
+            >
+              {message.content}
+            </ReactMarkdown>
+          </div>
+        )}
+        {isStreaming && (
+          <span className="inline-block w-2 h-4 ml-1 bg-current motion-safe:animate-pulse" aria-label="Generating response" />
+        )}
+      </div>
+    </div>
+  )
+}
+
+function CopyButton({ content }: { content: string }) {
+  const [copied, setCopied] = useState(false)
+
+  async function handleCopy() {
+    await navigator.clipboard.writeText(content)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon"
+      className="absolute right-2 top-2 h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+      onClick={handleCopy}
+      aria-label="Copy code"
+    >
+      {copied ? (
+        <Check className="h-3 w-3" aria-hidden="true" />
+      ) : (
+        <Copy className="h-3 w-3" aria-hidden="true" />
+      )}
+    </Button>
+  )
+}

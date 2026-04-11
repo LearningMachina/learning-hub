@@ -1,7 +1,6 @@
 # LearningMachina — Learning Hub
 
-Backend API and web frontend for the LearningMachina platform.
-Receives student questions, forwards them to an LLM, stores the Q&A exchange in PostgreSQL, and returns the answer.
+AI-powered Q&A chat for the LearningMachina educational platform. Built with **Next.js 16**, **React 19**, **shadcn/ui**, **Drizzle ORM**, and **PostgreSQL**.
 
 ## About
 
@@ -12,6 +11,44 @@ Learning Hub is the core service of the LearningMachina educational platform. It
 
 Both channels hit the same REST API, so the backend is completely client-agnostic.
 
-## Further Reading
+## Quick Start
+
+```bash
+# Install dependencies
+pnpm install
+
+# Copy environment config
+cp .env.example .env.local
+
+# Push database schema
+pnpm drizzle-kit push
+
+# Start development server
+pnpm dev
+```
+
+## Scripts
+
+| Command | Description |
+|---------|-------------|
+| `pnpm dev` | Start dev server |
+| `pnpm build` | Production build |
+| `pnpm test` | Run unit + integration tests |
+| `pnpm typecheck` | TypeScript type checking |
+| `pnpm lint` | ESLint |
+| `pnpm check` | typecheck + lint + test |
+
+## Stack
+
+- **Runtime**: Node.js 24+
+- **Framework**: Next.js 16 (App Router)
+- **UI**: React 19 + shadcn/ui + Tailwind CSS v4
+- **Database**: PostgreSQL + Drizzle ORM
+- **LLM Providers**: Ollama (local) / Google Gemini (cloud)
+- **Testing**: Vitest + React Testing Library
+
+## Architecture
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the system design, API reference, database schema, and configuration details.
+
+See [BRANDING.md](BRANDING.md) for the "Steel Robot" design system, color tokens, and typography.
