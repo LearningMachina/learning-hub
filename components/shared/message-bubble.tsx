@@ -3,17 +3,18 @@
 import { useState } from "react"
 import ReactMarkdown from "react-markdown"
 import rehypeHighlight from "rehype-highlight"
-import { Copy, Check, User, Bot, Loader2 } from "lucide-react"
+import { Copy, Check, User, Bot, Loader2, BookOpen } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import type { Message } from "@/types"
+import type { Message, CourseSource } from "@/types"
 
 interface MessageBubbleProps {
   message: Message
   isStreaming?: boolean
+  onSourceClick?: (courseId: string, section?: string) => void
 }
 
-export function MessageBubble({ message, isStreaming = false }: MessageBubbleProps) {
+export function MessageBubble({ message, isStreaming = false, onSourceClick }: MessageBubbleProps) {
   const isUser = message.role === "user"
   const isWaiting = isStreaming && !message.content
 
@@ -51,28 +52,33 @@ export function MessageBubble({ message, isStreaming = false }: MessageBubblePro
         ) : isUser ? (
           <p className="whitespace-pre-wrap">{message.content}</p>
         ) : (
-          <div className="prose prose-sm dark:prose-invert max-w-none">
-            <ReactMarkdown
-              rehypePlugins={[rehypeHighlight]}
-              components={{
-                pre({ children, ...props }) {
-                  return (
-                    <div className="relative group">
-                      <div className="code-example-header flex items-center justify-between px-3 py-1.5 bg-muted/50 border-b border-border rounded-t-md">
-                        <span className="text-xs font-medium text-muted-foreground">
-                          Example <span className="code-example-label" />
-                        </span>
-                        <CopyButton content={String(children)} />
+          <>
+            <div className="prose prose-sm dark:prose-invert max-w-none">
+              <ReactMarkdown
+                rehypePlugins={[rehypeHighlight]}
+                components={{
+                  pre({ children, ...props }) {
+                    return (
+                      <div className="relative group">
+                        <div className="code-example-header flex items-center justify-between px-3 py-1.5 bg-muted/50 border-b border-border rounded-t-md">
+                          <span className="text-xs font-medium text-muted-foreground">
+                            Example <span className="code-example-label" />
+                          </span>
+                          <CopyButton content={String(children)} />
+                        </div>
+                        <pre {...props}>{children}</pre>
                       </div>
-                      <pre {...props}>{children}</pre>
-                    </div>
-                  )
-                },
-              }}
-            >
-              {message.content}
-            </ReactMarkdown>
-          </div>
+                    )
+                  },
+                }}
+              >
+                {message.content}
+              </ReactMarkdown>
+            </div>
+            {message.sources && message.sources.length > 0 && (
+              <SourceBadges sources={message.sources} onSourceClick={onSourceClick} />
+            )}
+          </>
         )}
         {isStreaming && message.content && (
           <span className="inline-block w-2 h-4 ml-1 bg-current motion-safe:animate-pulse" aria-label="Generating response" />
@@ -105,5 +111,37 @@ function CopyButton({ content }: { content: string }) {
         <Copy className="h-3 w-3" aria-hidden="true" />
       )}
     </Button>
+  )
+}
+
+function SourceBadges({
+  sources,
+  onSourceClick,
+}: {
+  sources: CourseSource[]
+  onSourceClick?: (courseId: string, section?: string) => void
+}) {
+  // Deduplicate by course_id
+  const unique = sources.filter(
+    (s, i, arr) => arr.findIndex((a) => a.course_id === s.course_id) === i,
+  )
+
+  return (
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+        <BookOpen className="h-3 w-3" aria-hidden="true" />
+        Sources:
+      </span>
+      {unique.map((source) => (
+        <button
+          key={source.course_id}
+          onClick={() => onSourceClick?.(source.course_id, source.section)}
+          className="inline-flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+          title={`${source.stage} — ${source.title} — ${source.section}`}
+        >
+          {source.title}
+        </button>
+      ))}
+    </div>
   )
 }

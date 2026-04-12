@@ -9,6 +9,10 @@ const envSchema = z.object({
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
   LLM_TIMEOUT_MS: z.coerce.number().default(30000),
+  EMBEDDING_MODEL: z.string().default("nomic-embed-text"),
+  RAG_TOP_K: z.coerce.number().default(3),
+  RAG_MIN_SIMILARITY: z.coerce.number().default(0.3),
+  COURSES_PATH: z.string().default("../courses"),
 })
 
 export type Env = z.infer<typeof envSchema>

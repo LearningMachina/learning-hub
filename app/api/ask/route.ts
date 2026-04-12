@@ -8,6 +8,7 @@ import {
 } from "@/lib/db/queries"
 import { eventBus } from "@/lib/events"
 import { toVoiceText } from "@/lib/voice-adapter"
+import { retrieveChunks, buildRagContext, extractSources } from "@/lib/rag"
 
 export async function POST(request: NextRequest) {
   let body: unknown
@@ -61,6 +62,19 @@ export async function POST(request: NextRequest) {
       message: { id: userMsg.id, role: "user", content: question },
     })
 
+    // Retrieve relevant course material
+    let ragContext = ""
+    let sources: Array<{ course_id: string; title: string; section: string; stage: string }> = []
+    try {
+      const chunks = await retrieveChunks(question)
+      if (chunks.length > 0) {
+        ragContext = buildRagContext(chunks)
+        sources = extractSources(chunks)
+      }
+    } catch {
+      // RAG failure is non-fatal — answer without course context
+    }
+
     // Call LLM
     const provider = createLlmProvider()
     const context = convId && !isNew
@@ -69,7 +83,7 @@ export async function POST(request: NextRequest) {
           role: m.role as "user" | "assistant",
         })) ?? []
       : []
-    const answer = await provider.ask(question, context)
+    const answer = await provider.ask(question, context, ragContext || undefined)
 
     // Store assistant message with voice content
     const voiceAnswer = toVoiceText(answer)
@@ -92,6 +106,7 @@ export async function POST(request: NextRequest) {
       voice_answer: voiceAnswer,
       conversation_id: convId,
       message_id: assistantMsg.id,
+      sources,
     })
   } catch (err) {
     return NextResponse.json(

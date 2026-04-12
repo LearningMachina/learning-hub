@@ -11,8 +11,9 @@ export class GeminiProvider implements LlmProvider {
     private timeoutMs: number = 30000,
   ) {}
 
-  async ask(prompt: string, context: Message[]): Promise<string> {
+  async ask(prompt: string, context: Message[], ragContext?: string): Promise<string> {
     const contents = this.formatContents(context, prompt)
+    const systemText = this.buildSystemPrompt(ragContext)
     const url = `${this.baseUrl}/models/${this.defaultModel}:generateContent?key=${this.apiKey}`
 
     const res = await fetch(url, {
@@ -20,7 +21,7 @@ export class GeminiProvider implements LlmProvider {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents,
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        systemInstruction: { parts: [{ text: systemText }] },
       }),
       signal: AbortSignal.timeout(this.timeoutMs),
     })
@@ -35,8 +36,9 @@ export class GeminiProvider implements LlmProvider {
     return data.candidates?.[0]?.content?.parts?.[0]?.text ?? ""
   }
 
-  async *askStream(prompt: string, context: Message[]): AsyncIterable<string> {
+  async *askStream(prompt: string, context: Message[], ragContext?: string): AsyncIterable<string> {
     const contents = this.formatContents(context, prompt)
+    const systemText = this.buildSystemPrompt(ragContext)
     const url = `${this.baseUrl}/models/${this.defaultModel}:streamGenerateContent?alt=sse&key=${this.apiKey}`
 
     const res = await fetch(url, {
@@ -44,7 +46,7 @@ export class GeminiProvider implements LlmProvider {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         contents,
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        systemInstruction: { parts: [{ text: systemText }] },
       }),
       signal: AbortSignal.timeout(this.timeoutMs),
     })
@@ -104,5 +106,10 @@ export class GeminiProvider implements LlmProvider {
     }))
     contents.push({ role: "user", parts: [{ text: prompt }] })
     return contents
+  }
+
+  private buildSystemPrompt(ragContext?: string): string {
+    if (!ragContext) return SYSTEM_PROMPT
+    return `${SYSTEM_PROMPT}\n\nThe following course material may help answer the student's question. Reference it when relevant, but don't force it if the question is unrelated.\n\n${ragContext}`
   }
 }

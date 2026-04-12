@@ -4,6 +4,7 @@ import { ThemeProvider } from "@/components/providers/theme-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/features/app-sidebar"
+import { CoursePanelProvider } from "@/components/features/courses/course-panel-context"
 import "./globals.css"
 
 const display = Roboto({
@@ -52,7 +53,9 @@ export default function RootLayout({
             <SidebarProvider>
               <AppSidebar />
               <main className="flex-1 flex flex-col h-dvh overflow-hidden">
-                {children}
+                <CoursePanelProvider>
+                  {children}
+                </CoursePanelProvider>
               </main>
             </SidebarProvider>
           </TooltipProvider>

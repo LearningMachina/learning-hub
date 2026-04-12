@@ -8,6 +8,7 @@ import {
 } from "@/lib/db/queries"
 import { eventBus } from "@/lib/events"
 import { toVoiceText } from "@/lib/voice-adapter"
+import { retrieveChunks, buildRagContext, extractSources } from "@/lib/rag"
 
 export async function POST(request: NextRequest) {
   let body: unknown
@@ -67,6 +68,19 @@ export async function POST(request: NextRequest) {
       message: { id: userMsg.id, role: "user", content: question },
     })
 
+    // Retrieve relevant course material
+    let ragContext = ""
+    let sources: Array<{ course_id: string; title: string; section: string; stage: string }> = []
+    try {
+      const chunks = await retrieveChunks(question)
+      if (chunks.length > 0) {
+        ragContext = buildRagContext(chunks)
+        sources = extractSources(chunks)
+      }
+    } catch {
+      // RAG failure is non-fatal
+    }
+
     // Get context for follow-up conversations
     const context =
       convId && !isNew
@@ -77,12 +91,13 @@ export async function POST(request: NextRequest) {
         : []
 
     const provider = createLlmProvider()
-    const stream = provider.askStream(question, context)
+    const stream = provider.askStream(question, context, ragContext || undefined)
 
     // Build SSE ReadableStream
     let fullAnswer = ""
     const finalConvId = convId
     const finalModel = model ?? undefined
+    const finalSources = sources
 
     const encoder = new TextEncoder()
     const readable = new ReadableStream({
@@ -118,6 +133,7 @@ export async function POST(request: NextRequest) {
                 message_id: msg.id,
                 full_text: fullAnswer,
                 voice_text: voiceText,
+                sources: finalSources,
               })}\n\n`,
             ),
           )

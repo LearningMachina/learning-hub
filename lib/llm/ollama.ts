@@ -9,8 +9,8 @@ export class OllamaProvider implements LlmProvider {
     private timeoutMs: number = 30000,
   ) {}
 
-  async ask(prompt: string, context: Message[]): Promise<string> {
-    const messages = this.formatMessages(context, prompt)
+  async ask(prompt: string, context: Message[], ragContext?: string): Promise<string> {
+    const messages = this.formatMessages(context, prompt, ragContext)
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -26,8 +26,8 @@ export class OllamaProvider implements LlmProvider {
     return data.message?.content ?? ""
   }
 
-  async *askStream(prompt: string, context: Message[]): AsyncIterable<string> {
-    const messages = this.formatMessages(context, prompt)
+  async *askStream(prompt: string, context: Message[], ragContext?: string): AsyncIterable<string> {
+    const messages = this.formatMessages(context, prompt, ragContext)
     const res = await fetch(`${this.baseUrl}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -89,9 +89,13 @@ export class OllamaProvider implements LlmProvider {
     }
   }
 
-  private formatMessages(context: Message[], prompt: string) {
+  private formatMessages(context: Message[], prompt: string, ragContext?: string) {
+    let systemContent = SYSTEM_PROMPT
+    if (ragContext) {
+      systemContent += `\n\nThe following course material may help answer the student's question. Reference it when relevant, but don't force it if the question is unrelated.\n\n${ragContext}`
+    }
     const msgs: Array<{ role: string; content: string }> = [
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: systemContent },
     ]
     for (const m of context) {
       msgs.push({ role: m.role, content: m.content })

@@ -6,6 +6,7 @@ export interface Message {
   model?: string | null
   usage?: TokenUsage
   created_at?: string
+  sources?: CourseSource[]
 }
 
 export interface TokenUsage {
@@ -28,6 +29,13 @@ export interface AskRequest {
   model?: string | null
 }
 
+export interface CourseSource {
+  course_id: string
+  title: string
+  section: string
+  stage: string
+}
+
 export interface AskResponse {
   answer: string
   voice_answer?: string
@@ -36,6 +44,7 @@ export interface AskResponse {
   model: string
   usage: TokenUsage
   created_at: string
+  sources?: CourseSource[]
 }
 
 export interface StreamChunkEvent {
@@ -48,6 +57,7 @@ export interface StreamDoneEvent {
   model: string
   usage: TokenUsage
   voice_text?: string
+  sources?: CourseSource[]
 }
 
 export interface HealthResponse {

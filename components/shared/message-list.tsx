@@ -8,9 +8,10 @@ import type { Message } from "@/types"
 interface MessageListProps {
   messages: Message[]
   streamingMessageId?: string
+  onSourceClick?: (courseId: string, section?: string) => void
 }
 
-export function MessageList({ messages, streamingMessageId }: MessageListProps) {
+export function MessageList({ messages, streamingMessageId, onSourceClick }: MessageListProps) {
   const bottomRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const userScrolledUp = useRef(false)
@@ -52,6 +53,7 @@ export function MessageList({ messages, streamingMessageId }: MessageListProps) 
               key={msg.id ?? msg.content}
               message={msg}
               isStreaming={msg.id === streamingMessageId}
+              onSourceClick={onSourceClick}
             />
           ))}
           <div ref={bottomRef} />

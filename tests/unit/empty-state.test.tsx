@@ -7,7 +7,7 @@ describe("EmptyState", () => {
     render(<EmptyState />)
 
     expect(
-      screen.getByRole("heading", { name: /ask me anything/i }),
+      screen.getByRole("heading", { name: /I'm AVA/i }),
     ).toBeInTheDocument()
   })
 

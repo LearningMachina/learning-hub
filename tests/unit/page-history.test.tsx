@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { SidebarProvider } from "@/components/ui/sidebar"
+import { CoursePanelProvider } from "@/components/features/courses/course-panel-context"
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
@@ -19,7 +20,9 @@ describe("HistoryPage", () => {
   it("renders the heading", () => {
     render(
       <SidebarProvider>
-        <HistoryPage />
+        <CoursePanelProvider>
+          <HistoryPage />
+        </CoursePanelProvider>
       </SidebarProvider>,
     )
     expect(

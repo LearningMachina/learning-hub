@@ -88,6 +88,7 @@ export function useChatStream(
                     message_id?: string
                     full_text?: string
                     error?: string
+                    sources?: Array<{ course_id: string; title: string; section: string; stage: string }>
                   }
 
                   if (parsed.text) {
@@ -101,6 +102,16 @@ export function useChatStream(
                   }
 
                   if (parsed.conversation_id && parsed.message_id) {
+                    // Done event — attach sources to the assistant message
+                    if (parsed.sources && parsed.sources.length > 0) {
+                      setMessages((prev) =>
+                        prev.map((m) =>
+                          m.id === assistantMsg.id
+                            ? { ...m, sources: parsed.sources }
+                            : m,
+                        ),
+                      )
+                    }
                     options.onConversationCreated?.(parsed.conversation_id)
                   }
                 } catch {

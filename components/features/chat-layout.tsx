@@ -1,11 +1,13 @@
 "use client"
 
 import { useRouter, usePathname } from "next/navigation"
+import { cn } from "@/lib/utils"
 import { AppHeader } from "@/components/shared/app-header"
 import { MessageList } from "@/components/shared/message-list"
 import { ChatComposer } from "@/components/shared/chat-composer"
 import { EmptyState } from "@/components/shared/empty-state"
 import { ErrorAlert } from "@/components/shared/error-alert"
+import { CoursePanel, useCoursePanel } from "@/components/features/courses"
 
 import { useChatStream } from "@/hooks/use-chat-stream"
 import { useRealtimeEvents } from "@/hooks/use-realtime-events"
@@ -24,6 +26,7 @@ export function ChatLayout({
 }: ChatLayoutProps) {
   const router = useRouter()
   const pathname = usePathname()
+  const { isOpen, toggle: toggleCourses, selectCourse } = useCoursePanel()
 
   const { messages, isStreaming, error, sendMessage, stopStreaming, setMessages } =
     useChatStream({
@@ -74,34 +77,54 @@ export function ChatLayout({
     sendMessage(question, conversationId)
   }
 
+  function handleAskAbout(question: string) {
+    handleSend(question)
+  }
+
   return (
     <div className="flex h-full flex-col">
-      <AppHeader subtitle={conversationTitle} />
+      <AppHeader subtitle={conversationTitle} onToggleCourses={toggleCourses} />
 
-      {error && (
-        <div className="px-4 pt-4">
-          <ErrorAlert message={error} onRetry={() => sendMessage("", conversationId)} />
+      <div className="flex flex-1 min-h-0">
+        {/* Chat column */}
+        <div className={cn(
+          "flex flex-col min-h-0",
+          isOpen ? "w-1/2" : "w-full",
+        )}>
+          {error && (
+            <div className="px-4 pt-4">
+              <ErrorAlert message={error} onRetry={() => sendMessage("", conversationId)} />
+            </div>
+          )}
+
+          {allMessages.length === 0 ? (
+            <EmptyState />
+          ) : (
+            <MessageList
+              messages={allMessages}
+              streamingMessageId={
+                isStreaming
+                  ? allMessages.findLast((m) => m.role === "assistant")?.id
+                  : undefined
+              }
+              onSourceClick={(courseId, section) => selectCourse(courseId, section)}
+            />
+          )}
+
+          <ChatComposer
+            onSend={handleSend}
+            onStop={stopStreaming}
+            isStreaming={isStreaming}
+          />
         </div>
-      )}
 
-      {allMessages.length === 0 ? (
-        <EmptyState />
-      ) : (
-        <MessageList
-          messages={allMessages}
-          streamingMessageId={
-            isStreaming
-              ? allMessages.findLast((m) => m.role === "assistant")?.id
-              : undefined
-          }
-        />
-      )}
-
-      <ChatComposer
-        onSend={handleSend}
-        onStop={stopStreaming}
-        isStreaming={isStreaming}
-      />
+        {/* Course panel column */}
+        {isOpen && (
+          <div className="w-1/2 h-full min-h-0">
+            <CoursePanel onAskAbout={handleAskAbout} />
+          </div>
+        )}
+      </div>
     </div>
   )
 }
