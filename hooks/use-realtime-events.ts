@@ -9,6 +9,7 @@ interface ConversationEventData {
     id: string
     role: "user" | "assistant"
     content: string
+    voice_content?: string | null
     model?: string | null
   }
 }

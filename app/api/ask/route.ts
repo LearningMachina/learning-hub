@@ -7,6 +7,7 @@ import {
   addMessage,
 } from "@/lib/db/queries"
 import { eventBus } from "@/lib/events"
+import { toVoiceText } from "@/lib/voice-adapter"
 
 export async function POST(request: NextRequest) {
   let body: unknown
@@ -70,8 +71,9 @@ export async function POST(request: NextRequest) {
       : []
     const answer = await provider.ask(question, context)
 
-    // Store assistant message
-    const assistantMsg = await addMessage(convId, "assistant", answer, model ?? undefined)
+    // Store assistant message with voice content
+    const voiceAnswer = toVoiceText(answer)
+    const assistantMsg = await addMessage(convId, "assistant", answer, model ?? undefined, undefined, voiceAnswer)
 
     eventBus.emit({
       type: "conversation:updated",
@@ -80,12 +82,14 @@ export async function POST(request: NextRequest) {
         id: assistantMsg.id,
         role: "assistant",
         content: answer,
+        voice_content: voiceAnswer,
         model: model ?? undefined,
       },
     })
 
     return NextResponse.json({
       answer,
+      voice_answer: voiceAnswer,
       conversation_id: convId,
       message_id: assistantMsg.id,
     })

@@ -58,7 +58,12 @@ export function MessageBubble({ message, isStreaming = false }: MessageBubblePro
                 pre({ children, ...props }) {
                   return (
                     <div className="relative group">
-                      <CopyButton content={String(children)} />
+                      <div className="code-example-header flex items-center justify-between px-3 py-1.5 bg-muted/50 border-b border-border rounded-t-md">
+                        <span className="text-xs font-medium text-muted-foreground">
+                          Example <span className="code-example-label" />
+                        </span>
+                        <CopyButton content={String(children)} />
+                      </div>
                       <pre {...props}>{children}</pre>
                     </div>
                   )
@@ -90,7 +95,7 @@ function CopyButton({ content }: { content: string }) {
     <Button
       variant="ghost"
       size="icon"
-      className="absolute right-2 top-2 h-7 w-7 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+      className="h-6 w-6 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
       onClick={handleCopy}
       aria-label="Copy code"
     >

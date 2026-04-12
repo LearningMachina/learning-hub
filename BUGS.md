@@ -1,5 +1,18 @@
 # LearningMachina known and fixed bug tracker
 
+## ✅ 7 voice app code examples
+- when the output contains inline code examples, the voice app says "see in the chat", for example for this answer:
+`<li><strong>Detect arrow keys</strong>: Use <code>key.code == "up"</code> or <code>key.code == "down"</code> for up and down arrow presses, respectively.</li>`
+it would say twice "see the chat" - but it could simply say "key dot code equals up or key dot code equals down"
+Maybe it makes more sense to say "see the code in the chat" only for code blocks that are longer and convert short snippets into voice?
+- all examples in the chat have "Example 2" as title. Should be properly enumerated inside the conversation.
+- sometimes the voice app still read the full example code block from a message.
+**Fix (3 sub-bugs):**
+- **Inline code verbalization**: Added `verbalizeCode()` function in both TS voice adapter and Python preprocessor. Short inline code (≤40 chars) is converted to spoken form (`key.code == "up"` → "key dot code equals up"). Symbols mapped: `.` → dot, `==`/`===` → equals, `!=`/`!==` → not equals, `=>` → arrow, brackets/quotes removed. Long or complex code still says "see the code in the chat".
+- **Example numbering**: Replaced React `useRef` counter (broken by Strict Mode double-invocation) with CSS counters (`counter-reset: code-example` on `.prose`, `counter-increment` on `.code-example-header`). CSS counters are computed by the browser layout engine, immune to React rendering behavior.
+- **Streaming code block reading**: Added `StreamingVoicePreprocessor` class that tracks code-fence open/close state across streaming chunks. Used in `main.py`'s streaming loop instead of stateless `clean_for_speech()`. Code block content is suppressed; "See the example in the chat" announced once.
+
+
 ## ✅ 6 Web app has different top menus
 The top menu has a header with a side bar trigger button , a header, a badge and theme switch (dark / light theme) , but on `http://localhost:3000/history` page it is different (different header, only theme switch).
 Good UI / UX should have consistent menu and sidebars. Make sure that it is the same menu, maybe extend the menu header to "Learning Hub - <page name>" ?

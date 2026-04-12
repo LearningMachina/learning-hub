@@ -1,17 +1,18 @@
 ---
 name: modern-web-dev
 description: >
-  Expert guidance for building modern web applications with Node.js (v24), React, Next.js (App Router),
-  shadcn/ui, TypeScript, and best practices for UI/UX, clean code, and testing. Use this skill when the
-  user asks to create, scaffold, refactor, review, or test web applications or components using this stack.
-  Also activates for tasks involving routing, data fetching, server components, API routes, forms, state
-  management, accessibility, performance, or test coverage in a TypeScript/Next.js project.
+  Expert guidance for building modern web applications with Node.js (v24), React, Next.js 16 (App Router),
+  shadcn/ui (Base UI), Tailwind CSS v4, Drizzle ORM, TypeScript, and best practices for UI/UX, clean code,
+  and testing. Use this skill when the user asks to create, scaffold, refactor, review, or test web
+  applications or components using this stack. Also activates for tasks involving routing, data fetching,
+  server components, API routes, forms, state management, SSE streaming, real-time updates, accessibility,
+  performance, or test coverage in a TypeScript/Next.js project.
 license: MIT
 ---
 
 # Modern Web App Development Skill
 
-This skill guides expert-level development of production-grade web applications using **Node.js v24**, **React 19**, **Next.js 15 (App Router)**, **shadcn/ui**, **TypeScript**, and modern testing practices. Every output should be clean, accessible, performant, and visually refined.
+This skill guides expert-level development of production-grade web applications using **Node.js v24**, **React 19**, **Next.js 16 (App Router)**, **shadcn/ui**, **TypeScript**, and modern testing practices. Every output should be clean, accessible, performant, and visually refined.
 
 ---
 
@@ -21,11 +22,12 @@ This skill guides expert-level development of production-grade web applications 
 |---|---|---|
 | Runtime | Node.js v24 | Use native `fetch`, `--env-file`, `crypto`, `test` runner |
 | Package Manager | pnpm (preferred) or yarn | Workspace-aware, fast installs |
-| Framework | Next.js 15 (App Router) | RSC-first; use `app/` directory |
+| Framework | Next.js 16 (App Router) | RSC-first; use `app/` directory. `params` are `Promise<>` — must be `await`ed |
 | UI Library | React 19 | Server + Client components; use `use()` hook |
-| Component Primitives | shadcn/ui | Radix UI + Tailwind CSS v4; generated source owned by the app |
-| Styling | Tailwind CSS v4 | CSS-first config; avoid arbitrary values where possible |
+| Component Primitives | shadcn/ui | **Base UI** primitives (not Radix); `asChild` is gone → use `render` prop or direct styling |
+| Styling | Tailwind CSS v4 | CSS-first config (`@theme inline`, `@custom-variant`); no `tailwind.config.js` |
 | Language | TypeScript 5.x | `strict: true`; no `any`; infer where safe |
+| ORM | Drizzle ORM + PostgreSQL | Returns `null` (not `undefined`) for nullable columns; cast roles manually |
 | Testing | Vitest + React Testing Library + Playwright | Unit, integration, E2E |
 | Linting | ESLint (flat config) + Prettier | `@typescript-eslint`, `eslint-plugin-react-hooks` |
 
@@ -247,14 +249,15 @@ Keep business logic in shared server modules so Route Handlers and Server Action
 
 ### Metadata & SEO
 
-Always define metadata for pages:
+Always define metadata for pages. **Next.js 16:** `params` is a `Promise` — `await` it.
 
 ```ts
 // app/blog/[slug]/page.tsx
 import type { Metadata } from "next"
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const post = await getPost(params.slug)
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const post = await getPost(slug)
   return {
     title: post.title,
     description: post.excerpt,
@@ -275,10 +278,26 @@ pnpm dlx shadcn@latest add button card form input dialog table
 
 Generated shadcn/ui files are **application-owned source**. Prefer theme tokens, composition, and wrappers first; edit `components/ui/*` directly only when the change is deliberate and shared across the app.
 
+**⚠️ Base UI, not Radix:** shadcn/ui now uses **Base UI** primitives. The `asChild` prop is gone — use `render` prop or direct styling on triggers instead. Example migration:
+
+```tsx
+// ❌ Old (Radix / asChild)
+<DialogTrigger asChild>
+  <Button>Open</Button>
+</DialogTrigger>
+
+// ✅ New (Base UI / render prop)
+<DialogTrigger render={<Button />}>Open</DialogTrigger>
+```
+
 **Theme with CSS variables** in `app/globals.css` using the shadcn/ui theme system. Never override component internals with ad-hoc Tailwind classes when a token, variant, or wrapper would solve it cleanly.
 
 ```css
-/* app/globals.css */
+/* app/globals.css — Tailwind v4 CSS-first config */
+@theme inline {
+  /* shadcn/ui tokens — no tailwind.config.js needed */
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -294,6 +313,8 @@ Generated shadcn/ui files are **application-owned source**. Prefer theme tokens,
   }
 }
 ```
+
+**Tailwind CSS v4 note:** Use `@theme inline` and `@custom-variant` in CSS instead of `tailwind.config.js`. Plugins like `@tailwindcss/typography` are added via `@plugin "@tailwindcss/typography"` in `globals.css`.
 
 **Always** use the `cn()` utility from `lib/utils.ts` for conditional classes:
 
@@ -718,3 +739,325 @@ Before considering any code complete, verify:
 | `process.env` in client components | `NEXT_PUBLIC_` prefix or server-only env |
 | Mutation in render | Server Actions or event handlers |
 | `getByTestId` as first query | `getByRole` / `getByLabelText` |
+
+---
+
+## Proven Patterns (from production experience)
+
+Patterns that solved real bugs and architectural issues in this project.
+
+### Markdown Rendering with Typography Plugin
+
+The `prose` classes from Tailwind require `@tailwindcss/typography`. Without it,
+Tailwind's preflight resets `list-style: none` and numbered/bullet lists render
+without markers.
+
+```css
+/* globals.css — Tailwind v4 plugin syntax */
+@plugin "@tailwindcss/typography";
+```
+
+```tsx
+// Message bubble with proper markdown
+<div className="prose prose-sm dark:prose-invert max-w-none">
+  <ReactMarkdown rehypePlugins={[rehypeHighlight]}>
+    {message.content}
+  </ReactMarkdown>
+</div>
+```
+
+### Streaming Loading State
+
+Never show an empty bubble while waiting for LLM/API streaming. Show a spinner
+with descriptive text. Wire the `streamingMessageId` through the component tree
+so the correct bubble knows it's in a loading state.
+
+```tsx
+{isWaiting ? (
+  <div className="flex items-center gap-2 text-muted-foreground" role="status">
+    <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+    <span className="text-sm">Thinking…</span>
+  </div>
+) : ( /* message content */ )}
+```
+
+### SSE Streaming with ReadableStream
+
+Pattern for streaming Server-Sent Events from Next.js route handlers:
+
+```ts
+const encoder = new TextEncoder()
+const readable = new ReadableStream({
+  async start(controller) {
+    for await (const chunk of stream) {
+      controller.enqueue(
+        encoder.encode(`event: chunk\ndata: ${JSON.stringify({ text: chunk })}\n\n`)
+      )
+    }
+    controller.enqueue(
+      encoder.encode(`event: done\ndata: ${JSON.stringify({ id })}\n\n`)
+    )
+    controller.close()
+  },
+})
+
+return new Response(readable, {
+  headers: {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache",
+    Connection: "keep-alive",
+  },
+})
+```
+
+### Real-time State: SSR + Client Merge
+
+When merging SSR-loaded data with client-side real-time updates, the client
+state starts empty (`[]`). If you blindly use `prev` in `setMessages`, it
+replaces the SSR-loaded data with just the new message.
+
+```ts
+// ❌ Bug: loses SSR-loaded messages when first real-time event arrives
+setMessages((prev) => [...prev, newMsg])
+
+// ✅ Fix: seed from initialMessages when client state is empty
+setMessages((prev) => {
+  const base = prev.length > 0 ? prev : initialMessages
+  return [...base, newMsg]
+})
+```
+
+### Scroll Behaviour in Flex Layouts
+
+`ScrollArea` (or any scrollable container) inside a flex column needs `min-h-0`
+to actually constrain its height. Without it, the container grows to content
+size and never scrolls. Only auto-scroll when the user is near the bottom.
+
+```tsx
+<div className="flex flex-col h-full">
+  <header>…</header>
+  {/* min-h-0 is critical here */}
+  <div className="flex-1 min-h-0">
+    <ScrollArea className="h-full">
+      {messages.map(m => <MessageBubble key={m.id} message={m} />)}
+      <div ref={scrollAnchorRef} />
+    </ScrollArea>
+  </div>
+  <ChatComposer />
+</div>
+```
+
+### Consistent Shared Layout Components
+
+Extract shared layout elements (header, sidebar trigger, badges) into a single
+component used by all pages. Avoids inconsistent UX across routes.
+
+```tsx
+// components/shared/app-header.tsx — used by ChatLayout AND HistoryPage
+export function AppHeader({ subtitle }: { subtitle?: string }) {
+  return (
+    <header className="flex items-center gap-3 border-b px-4 py-2">
+      <SidebarTrigger />
+      <h1>Learning Hub{subtitle ? ` — ${subtitle}` : ""}</h1>
+      <div className="ml-auto flex items-center gap-2">
+        <ProviderBadge />
+        <ThemeToggle />
+      </div>
+    </header>
+  )
+}
+```
+
+### Error States for Invalid Resource IDs
+
+Always check API response status on the server component before rendering.
+Show a dedicated error component with a clear CTA — never render an empty shell.
+
+```tsx
+// app/c/[id]/page.tsx
+const res = await fetch(`/api/conversations/${id}`)
+if (!res.ok) {
+  return <ConversationNotFound />  // clear message + "Start new chat" button
+}
+```
+
+### In-Memory EventBus for Cross-Client Real-Time
+
+Pattern for real-time sync between clients (e.g., voice app creates a message →
+web UI updates). Works for single-instance deployments.
+
+```ts
+// lib/events.ts — server-side pub/sub
+type Listener = (event: AppEvent) => void
+class EventBus {
+  private listeners = new Set<Listener>()
+  subscribe(fn: Listener) { this.listeners.add(fn); return () => this.listeners.delete(fn) }
+  emit(event: AppEvent) { for (const fn of this.listeners) fn(event) }
+}
+export const eventBus = new EventBus()
+```
+
+**Scaling note:** For multi-instance deployments, replace with PostgreSQL
+`LISTEN/NOTIFY` or Redis Pub/Sub. Keep the `EventBus` interface so the switch
+is an adapter change, not a rewrite.
+
+---
+
+## Known Gotchas & Workarounds
+
+Hard-won lessons from production development in this stack.
+
+### Next.js 16: `params` is a Promise
+
+In Next.js 16+, route handler and page `params` are `Promise<{ key: string }>`
+and must be `await`ed. Forgetting this causes type errors or runtime crashes.
+
+```ts
+// ✅ Next.js 16 — await params
+export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  // ...
+}
+
+// ❌ Next.js 15 style — breaks in 16
+export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
+  const { id } = params  // TypeError: params.then is not a function... or similar
+}
+```
+
+### Drizzle ORM: `null` vs `undefined`
+
+Drizzle returns `null` for nullable columns, never `undefined`. And `text`
+columns with CHECK constraints return `string`, not a union. Manual casts needed:
+
+```ts
+// Cast role from generic string to union type
+role: m.role as "user" | "assistant"
+
+// Convert null to undefined for optional fields
+model: m.model ?? undefined
+```
+
+### Vitest: `vi.doMock` Unreliable with ESM
+
+`vi.doMock` doesn't work reliably with already-cached ESM modules. Use
+top-level `vi.mock()` + dynamic `import()`:
+
+```ts
+// ✅ Reliable: top-level mock + dynamic import
+vi.mock("@/lib/db/queries", () => ({
+  getConversation: vi.fn().mockResolvedValue({ id: "conv_1", messages: [] }),
+}))
+const { POST } = await import("@/app/api/ask/route")
+
+// ❌ Unreliable: vi.doMock inside test
+it("should work", async () => {
+  vi.doMock("@/lib/db/queries", () => ({ ... }))  // may use cached module
+})
+```
+
+### next-themes + jsdom: matchMedia Mock
+
+`next-themes` reads `window.matchMedia`, which doesn't exist in jsdom. Add a
+global mock in the test setup file:
+
+```ts
+// tests/setup.ts
+Object.defineProperty(window, "matchMedia", {
+  writable: true,
+  value: vi.fn().mockImplementation((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  })),
+})
+```
+
+### Integration Tests: Use `fileParallelism: false`
+
+Integration tests that share a database or external service must not run in
+parallel. One Vitest config flag solves all race conditions:
+
+```ts
+// vitest.config.ts
+export default defineConfig({
+  test: {
+    fileParallelism: false,  // prevents cross-file test interference
+  },
+})
+```
+
+### Tailwind CSS v4: CSS-First Configuration
+
+Tailwind v4 uses CSS-based config — no `tailwind.config.js`. Translate all
+config from v3 syntax to CSS custom properties:
+
+```css
+/* globals.css — v4 style */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-user-bubble: var(--user-bubble);
+  --color-assistant-bubble: var(--assistant-bubble);
+}
+```
+
+### Streaming Abort: Server-Side Cleanup
+
+When a user navigates away mid-stream, the `AbortController` fires client-side
+but the server's `ReadableStream` may keep running until the LLM finishes.
+Check for client disconnect in the stream:
+
+```ts
+const readable = new ReadableStream({
+  async start(controller) {
+    try {
+      for await (const chunk of llmStream) {
+        controller.enqueue(encoder.encode(formatSSE(chunk)))
+      }
+    } catch (err) {
+      if ((err as Error).name === "AbortError") {
+        // Client disconnected — clean up gracefully
+        return
+      }
+      throw err
+    }
+  },
+  cancel() {
+    // Called when the client closes the connection
+    llmStream.return?.()
+  },
+})
+```
+
+---
+
+## Environment Safety Rules
+
+When the user says **"do not test"**, **"do not run"**, or **"don't execute"** a
+project or app, this means **zero execution** in that project's environment:
+
+| ❌ Forbidden | ✅ Allowed |
+|---|---|
+| Running tests (`pytest`, `vitest`, etc.) | Writing test files |
+| Importing or executing code (`python -c …`) | Reading/editing source files |
+| Installing packages (`pip install`, `npm i`) | Adding entries to `requirements.txt` / `package.json` |
+| Activating or recreating a venv | Reviewing existing venv config |
+| Running the app in any mode | Writing code that will be run later by the user |
+| Launching sub-agents that do any of the above | Launching sub-agents that only write files |
+
+**Why:** Some projects have host-mounted environments (venvs, node_modules)
+whose paths, symlinks, and installed packages are tied to the host OS. Running
+anything inside the container overwrites or corrupts them.
+
+**Rule for sub-agents:** When delegating to a sub-agent, explicitly include the
+restriction: *"Do NOT run, test, install, or execute anything in `<project>/`.
+Write files only."* Never assume a sub-agent will infer this from context.

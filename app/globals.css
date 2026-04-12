@@ -4,6 +4,19 @@
 
 @plugin "@tailwindcss/typography";
 
+/* Code block example counter — CSS counters are immune to React Strict Mode */
+@layer components {
+  .prose {
+    counter-reset: code-example;
+  }
+  .code-example-header {
+    counter-increment: code-example;
+  }
+  .code-example-header .code-example-label::after {
+    content: counter(code-example);
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

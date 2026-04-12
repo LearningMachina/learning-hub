@@ -7,6 +7,7 @@ import {
   addMessage,
 } from "@/lib/db/queries"
 import { eventBus } from "@/lib/events"
+import { toVoiceText } from "@/lib/voice-adapter"
 
 export async function POST(request: NextRequest) {
   let body: unknown
@@ -94,8 +95,9 @@ export async function POST(request: NextRequest) {
             )
           }
 
-          // Store completed answer
-          const msg = await addMessage(finalConvId, "assistant", fullAnswer, finalModel)
+          // Store completed answer with voice content
+          const voiceText = toVoiceText(fullAnswer)
+          const msg = await addMessage(finalConvId, "assistant", fullAnswer, finalModel, undefined, voiceText)
 
           eventBus.emit({
             type: "conversation:updated",
@@ -104,6 +106,7 @@ export async function POST(request: NextRequest) {
               id: msg.id,
               role: "assistant",
               content: fullAnswer,
+              voice_content: voiceText,
               model: finalModel,
             },
           })
@@ -114,6 +117,7 @@ export async function POST(request: NextRequest) {
                 conversation_id: finalConvId,
                 message_id: msg.id,
                 full_text: fullAnswer,
+                voice_text: voiceText,
               })}\n\n`,
             ),
           )

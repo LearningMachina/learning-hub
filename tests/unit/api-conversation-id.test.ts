@@ -33,6 +33,7 @@ describe("GET /api/conversations/:id", () => {
           model: null,
           promptTokens: null,
           completionTokens: null,
+          voiceContent: null,
           createdAt: new Date(),
         },
       ],

@@ -2,6 +2,7 @@ export interface Message {
   id?: string
   role: "user" | "assistant"
   content: string
+  voice_content?: string | null
   model?: string | null
   usage?: TokenUsage
   created_at?: string
@@ -29,6 +30,7 @@ export interface AskRequest {
 
 export interface AskResponse {
   answer: string
+  voice_answer?: string
   conversation_id: string
   message_id: string
   model: string
@@ -45,6 +47,7 @@ export interface StreamDoneEvent {
   message_id: string
   model: string
   usage: TokenUsage
+  voice_text?: string
 }
 
 export interface HealthResponse {

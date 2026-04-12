@@ -46,6 +46,54 @@ describe("MessageBubble", () => {
     expect(screen.getByText("Thinking…")).toBeInTheDocument()
   })
 
+  it("renders code-example-header for a message with one code block", () => {
+    const { container } = render(
+      <MessageBubble
+        message={{
+          role: "assistant",
+          content: "Here is some code:\n\n```js\nconsole.log(\"hello\")\n```",
+        }}
+      />,
+    )
+
+    const headers = container.querySelectorAll(".code-example-header")
+    expect(headers).toHaveLength(1)
+    expect(screen.getByText("Example")).toBeInTheDocument()
+  })
+
+  it("renders two code-example-headers for a message with two code blocks", () => {
+    const { container } = render(
+      <MessageBubble
+        message={{
+          role: "assistant",
+          content:
+            "Here is some code:\n\n```js\nconsole.log(\"hello\")\n```\n\nAnd more:\n\n```python\nprint(\"world\")\n```",
+        }}
+      />,
+    )
+
+    const headers = container.querySelectorAll(".code-example-header")
+    expect(headers).toHaveLength(2)
+    // CSS counters will render "1" and "2" via ::after — jsdom can't verify pseudo-elements
+    // but the counter-increment class ensures correct numbering in the browser
+    const labels = container.querySelectorAll(".code-example-label")
+    expect(labels).toHaveLength(2)
+  })
+
+  it("does not render code-example-headers for user messages", () => {
+    const { container } = render(
+      <MessageBubble
+        message={{
+          role: "user",
+          content: "Here is some code:\n\n```js\nconsole.log(\"hello\")\n```",
+        }}
+      />,
+    )
+
+    const headers = container.querySelectorAll(".code-example-header")
+    expect(headers).toHaveLength(0)
+  })
+
   it("does not show cursor when not streaming", () => {
     render(
       <MessageBubble

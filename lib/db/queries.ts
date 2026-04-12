@@ -81,6 +81,7 @@ export async function addMessage(
   content: string,
   model?: string,
   usage?: { prompt_tokens?: number; completion_tokens?: number },
+  voiceContent?: string,
 ) {
   const db = getDb()
   const id = generateId("msg")
@@ -91,6 +92,7 @@ export async function addMessage(
       conversationId,
       role,
       content,
+      voiceContent: voiceContent ?? null,
       model: model ?? null,
       promptTokens: usage?.prompt_tokens ?? null,
       completionTokens: usage?.completion_tokens ?? null,

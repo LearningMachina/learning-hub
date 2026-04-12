@@ -54,6 +54,7 @@ describe("POST /api/ask", () => {
         model: null,
         promptTokens: null,
         completionTokens: null,
+        voiceContent: null,
         createdAt: new Date(),
       })
       .mockResolvedValueOnce({
@@ -64,6 +65,7 @@ describe("POST /api/ask", () => {
         model: null,
         promptTokens: null,
         completionTokens: null,
+        voiceContent: null,
         createdAt: new Date(),
       })
     vi.mocked(createLlmProvider).mockReturnValue({
@@ -106,6 +108,7 @@ describe("POST /api/ask", () => {
       model: null,
       promptTokens: null,
       completionTokens: null,
+        voiceContent: null,
       createdAt: new Date(),
     })
     vi.mocked(createLlmProvider).mockReturnValue({
