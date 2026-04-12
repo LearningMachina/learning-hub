@@ -1,0 +1,35 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+	<defs>
+	  <radialGradient id="neonGradient">
+		<stop offset="0%" stop-color="var(--color-indigo-500, oklch(58.5% 0.233 277.117))"/>
+		<stop offset="100%" stop-color="var(--color-purple-500, oklch(62.7% 0.265 303.9))"/>
+	  </radialGradient>
+	</defs>
+
+  <rect width="512" height="512" fill="none" padding="0"/>
+  
+  <!-- Robot head -->
+  <rect x="80" y="110" width="360" height="280" rx="40" fill="url(#neonGradient)"/>
+  
+  <!-- Eyes -->
+  <circle cx="200" cy="240" r="22" fill="white"/>
+  <circle cx="312" cy="240" r="22" fill="white"/>
+  
+  <!-- Smile -->
+  <path d="M200 300 Q256 340 312 300" stroke="white" stroke-width="10" fill="none" stroke-linecap="round"/>
+  
+  <!-- Antenna -->
+  <line x1="256" y1="140" x2="256" y2="90" stroke="#2F80ED" stroke-width="10"/>
+  <circle cx="256" cy="70" r="14" fill="#2F80ED"/>
+  
+  <!-- Text -->
+  <text x="256" y="480"
+        font-family="Arial, Helvetica, sans-serif"
+        font-size="70"
+		font-weight="bold"
+        text-anchor="middle"
+		color="#1E4A8A"
+        fill="url(#neonGradient)">
+    Learning Robot
+  </text>
+</svg>

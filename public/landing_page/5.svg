@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="none"/>
+
+  <!-- Robot body -->
+  <rect x="170" y="200" width="170" height="110" rx="22"
+        fill="#ffffff" stroke="#000000" stroke-width="18"/>
+
+  <!-- Robot head -->
+  <rect x="205" y="150" width="100" height="70" rx="16"
+        fill="#ffffff" stroke="#000000" stroke-width="16"/>
+
+  <!-- Antenna -->
+  <line x1="255" y1="125" x2="255" y2="150"
+        stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="255" cy="110" r="8" fill="#2b7cff"/>
+
+  <!-- Eyes -->
+  <circle cx="235" cy="185" r="8" fill="#2b7cff"/>
+  <circle cx="275" cy="185" r="8" fill="#2b7cff"/>
+
+  <!-- Wheel -->
+  <circle cx="210" cy="330" r="28"
+          fill="#ffffff" stroke="#000000" stroke-width="14"/>
+  <circle cx="300" cy="330" r="28"
+          fill="#ffffff" stroke="#000000" stroke-width="14"/>
+
+  <!-- Gear on body -->
+  <circle cx="255" cy="255" r="20"
+          fill="#ffffff" stroke="#000000" stroke-width="10"/>
+  <circle cx="255" cy="255" r="6" fill="#2b7cff"/>
+
+  <!-- Gear teeth -->
+  <line x1="255" y1="228" x2="255" y2="238" stroke="#000000" stroke-width="6"/>
+  <line x1="255" y1="272" x2="255" y2="282" stroke="#000000" stroke-width="6"/>
+  <line x1="228" y1="255" x2="238" y2="255" stroke="#000000" stroke-width="6"/>
+  <line x1="272" y1="255" x2="282" y2="255" stroke="#000000" stroke-width="6"/>
+
+  <!-- Robotic arm -->
+  <circle cx="340" cy="235" r="8" fill="#000000"/>
+  <line x1="340" y1="235" x2="380" y2="210"
+        stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="380" cy="210" r="8" fill="#000000"/>
+  <line x1="380" y1="210" x2="410" y2="235"
+        stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Gripper -->
+  <line x1="410" y1="235" x2="430" y2="220"
+        stroke="#000000" stroke-width="8" stroke-linecap="round"/>
+  <line x1="410" y1="235" x2="430" y2="250"
+        stroke="#000000" stroke-width="8" stroke-linecap="round"/>
+</svg>

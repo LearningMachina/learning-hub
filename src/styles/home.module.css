@@ -1,0 +1,25 @@
+@reference "./global.css";
+
+.shape {
+  height: 0;
+  width: 0;
+  border-bottom: 30px solid black;
+  border-left: 20px solid transparent;
+  border-right: 20px solid transparent;
+}
+
+.logo {
+  color: transparent;
+  background: linear-gradient(135deg, #936d03d0 0%, #ab2902 100%);
+  background-clip: text;
+  font-weight: bolder;
+  text-shadow: #d6ba03 1px 1px 3px;
+}
+
+.isActive {
+  @apply text-yellow-500; /* underline underline-offset-3; */
+}
+
+.linkHover:hover {
+  @apply text-yellow-500;
+}

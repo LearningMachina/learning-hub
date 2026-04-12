@@ -1,0 +1,20 @@
+import { pgTable, serial, text, vector, index } from "drizzle-orm/pg-core";
+
+// Define the documents table:
+export const documents = pgTable(
+  "documents",
+  {
+    id: serial("id").primaryKey(),
+    content: text("content").notNull(),
+    embedding: vector("embedding", { dimensions: 1536 }),
+  },
+  (table) => [
+    index("embedding_index").using(
+      "hnsw",
+      table.embedding.op("vector_cosine_ops"),
+    ),
+  ],
+);
+
+export type InsertDocument = typeof documents.$inferInsert;
+export type SelectDocument = typeof documents.$inferSelect;

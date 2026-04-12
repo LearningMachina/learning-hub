@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="none"/>
+
+  <!-- Cloud -->
+  <path d="M160 320h200a70 70 0 0 0 0-140 100 100 0 0 0-190-25 65 65 0 0 0-10 165z"
+        fill="#ffffff" stroke="#000000" stroke-width="18" stroke-linejoin="round"/>
+
+  <!-- Diagonal slash -->
+  <line x1="120" y1="120" x2="392" y2="392"
+        stroke="#e02b2b" stroke-width="24" stroke-linecap="round"/>
+
+  <!-- Circle badge -->
+  <circle cx="360" cy="360" r="70"
+          fill="#ffffff" stroke="#000000" stroke-width="16"/>
+
+  <!-- Small robot head -->
+  <rect x="325" y="330" width="70" height="50" rx="10"
+        fill="#ffffff" stroke="#000000" stroke-width="10"/>
+
+  <!-- Robot eyes -->
+  <circle cx="345" cy="355" r="6" fill="#2b7cff"/>
+  <circle cx="375" cy="355" r="6" fill="#2b7cff"/>
+
+  <!-- Robot mouth -->
+  <rect x="345" y="370" width="30" height="6" rx="3" fill="#000000"/>
+
+  <!-- Antenna -->
+  <line x1="360" y1="315" x2="360" y2="330"
+        stroke="#000000" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="360" cy="305" r="6" fill="#2b7cff"/>
+</svg>

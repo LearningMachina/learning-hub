@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="none"/>
+
+  <!-- Stair path -->
+  <line x1="110" y1="360" x2="200" y2="300" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <line x1="200" y1="300" x2="290" y2="240" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <line x1="290" y1="240" x2="380" y2="180" stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- Nodes -->
+  <circle cx="110" cy="360" r="16" fill="#2b7cff"/>
+  <circle cx="200" cy="300" r="16" fill="#2b7cff"/>
+  <circle cx="290" cy="240" r="16" fill="#2b7cff"/>
+  <circle cx="380" cy="180" r="16" fill="#2b7cff"/>
+
+  <!-- Robot head at top -->
+  <rect x="340" y="110" width="90" height="65" rx="14"
+        fill="#ffffff" stroke="#000000" stroke-width="12"/>
+
+  <!-- Antenna -->
+  <line x1="385" y1="90" x2="385" y2="110"
+        stroke="#000000" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="385" cy="80" r="6" fill="#2b7cff"/>
+
+  <!-- Eyes -->
+  <circle cx="365" cy="140" r="7" fill="#2b7cff"/>
+  <circle cx="405" cy="140" r="7" fill="#2b7cff"/>
+
+  <!-- Mouth -->
+  <rect x="365" y="155" width="40" height="6" rx="3" fill="#000000"/>
+</svg>

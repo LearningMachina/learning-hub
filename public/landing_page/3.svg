@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="none"/>
+
+  <!-- Microphone -->
+  <rect x="90" y="180" width="60" height="110" rx="30"
+        fill="#ffffff" stroke="#000000" stroke-width="16"/>
+  <line x1="120" y1="290" x2="120" y2="330"
+        stroke="#000000" stroke-width="16" stroke-linecap="round"/>
+  <line x1="90" y1="330" x2="150" y2="330"
+        stroke="#000000" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- Sound waves -->
+  <path d="M180 210 Q220 235 180 260"
+        fill="none" stroke="#2b7cff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M205 195 Q260 235 205 275"
+        fill="none" stroke="#2b7cff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M235 180 Q305 235 235 290"
+        fill="none" stroke="#2b7cff" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- Robot head -->
+  <rect x="320" y="190" width="130" height="95" rx="20"
+        fill="#ffffff" stroke="#000000" stroke-width="16"/>
+
+  <!-- Antenna -->
+  <line x1="385" y1="165" x2="385" y2="190"
+        stroke="#000000" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="385" cy="150" r="8" fill="#2b7cff"/>
+
+  <!-- Eyes -->
+  <circle cx="360" cy="230" r="10" fill="#2b7cff"/>
+  <circle cx="410" cy="230" r="10" fill="#2b7cff"/>
+
+  <!-- Mouth -->
+  <rect x="360" y="255" width="50" height="8" rx="4" fill="#000000"/>
+</svg>
