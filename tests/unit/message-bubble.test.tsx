@@ -34,6 +34,18 @@ describe("MessageBubble", () => {
     expect(screen.getByLabelText(/generating response/i)).toBeInTheDocument()
   })
 
+  it("shows loading spinner when streaming with empty content", () => {
+    render(
+      <MessageBubble
+        message={{ role: "assistant", content: "" }}
+        isStreaming
+      />,
+    )
+
+    expect(screen.getByRole("status")).toBeInTheDocument()
+    expect(screen.getByText("Thinking…")).toBeInTheDocument()
+  })
+
   it("does not show cursor when not streaming", () => {
     render(
       <MessageBubble

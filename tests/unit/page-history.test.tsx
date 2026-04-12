@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
+import { SidebarProvider } from "@/components/ui/sidebar"
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
@@ -16,9 +17,14 @@ const { default: HistoryPage } = await import("@/app/history/page")
 
 describe("HistoryPage", () => {
   it("renders the heading", () => {
-    render(<HistoryPage />)
+    render(
+      <SidebarProvider>
+        <HistoryPage />
+      </SidebarProvider>,
+    )
     expect(
-      screen.getByRole("heading", { name: /conversation history/i }),
+      screen.getByRole("heading", { name: /learning hub/i }),
     ).toBeInTheDocument()
+    expect(screen.getByText(/conversation history/i)).toBeInTheDocument()
   })
 })

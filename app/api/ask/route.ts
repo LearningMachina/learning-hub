@@ -6,6 +6,7 @@ import {
   getConversation,
   addMessage,
 } from "@/lib/db/queries"
+import { eventBus } from "@/lib/events"
 
 export async function POST(request: NextRequest) {
   let body: unknown
@@ -45,7 +46,19 @@ export async function POST(request: NextRequest) {
     }
 
     // Store user message
-    await addMessage(convId, "user", question)
+    const userMsg = await addMessage(convId, "user", question)
+
+    if (isNew) {
+      eventBus.emit({
+        type: "conversation:created",
+        conversationId: convId,
+      })
+    }
+    eventBus.emit({
+      type: "conversation:updated",
+      conversationId: convId,
+      message: { id: userMsg.id, role: "user", content: question },
+    })
 
     // Call LLM
     const provider = createLlmProvider()
@@ -59,6 +72,17 @@ export async function POST(request: NextRequest) {
 
     // Store assistant message
     const assistantMsg = await addMessage(convId, "assistant", answer, model ?? undefined)
+
+    eventBus.emit({
+      type: "conversation:updated",
+      conversationId: convId,
+      message: {
+        id: assistantMsg.id,
+        role: "assistant",
+        content: answer,
+        model: model ?? undefined,
+      },
+    })
 
     return NextResponse.json({
       answer,

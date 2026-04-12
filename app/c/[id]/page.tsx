@@ -1,4 +1,5 @@
 import { ChatLayout } from "@/components/features/chat-layout"
+import { ConversationNotFound } from "@/components/shared/conversation-not-found"
 import type { Message } from "@/types"
 
 interface ChatPageProps {
@@ -14,6 +15,8 @@ export default async function ChatPage({ params }: ChatPageProps) {
 
   // Fetch existing conversation server-side
   let initialMessages: Message[] = []
+  let conversationExists = true
+  let conversationTitle: string | null = null
   try {
     const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
     const res = await fetch(`${baseUrl}/api/conversations/${id}`, {
@@ -21,6 +24,7 @@ export default async function ChatPage({ params }: ChatPageProps) {
     })
     if (res.ok) {
       const data = (await res.json()) as {
+        title?: string | null
         messages?: Array<{
           id: string
           role: string
@@ -28,6 +32,7 @@ export default async function ChatPage({ params }: ChatPageProps) {
           model?: string | null
         }>
       }
+      conversationTitle = data.title ?? null
       initialMessages =
         data.messages?.map((m) => ({
           id: m.id,
@@ -35,10 +40,16 @@ export default async function ChatPage({ params }: ChatPageProps) {
           content: m.content,
           model: m.model,
         })) ?? []
+    } else {
+      conversationExists = false
     }
   } catch {
-    // Fall through to empty state
+    conversationExists = false
   }
 
-  return <ChatLayout conversationId={id} initialMessages={initialMessages} />
+  if (!conversationExists) {
+    return <ConversationNotFound />
+  }
+
+  return <ChatLayout conversationId={id} conversationTitle={conversationTitle ?? undefined} initialMessages={initialMessages} />
 }

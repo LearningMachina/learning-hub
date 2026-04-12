@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { Plus, History, MessageSquare } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { useRealtimeEvents } from "@/hooks/use-realtime-events"
 
 interface SidebarConversation {
   id: string
@@ -26,28 +27,36 @@ export function AppSidebar() {
   const router = useRouter()
   const [conversations, setConversations] = useState<SidebarConversation[]>([])
 
-  useEffect(() => {
-    async function fetchConversations() {
-      try {
-        const res = await fetch("/api/conversations?limit=20")
-        if (!res.ok) return
-        const data = (await res.json()) as {
-          conversations: SidebarConversation[]
-        }
-        setConversations(data.conversations)
-      } catch {
-        // Silently fail — sidebar is non-critical
+  const fetchConversations = useCallback(async () => {
+    try {
+      const res = await fetch("/api/conversations?limit=20")
+      if (!res.ok) return
+      const data = (await res.json()) as {
+        conversations: SidebarConversation[]
       }
+      setConversations(data.conversations)
+    } catch {
+      // Silently fail — sidebar is non-critical
     }
+  }, [])
+
+  useEffect(() => {
     fetchConversations()
 
-    // Re-fetch when a new conversation is created elsewhere
+    // Re-fetch when a new conversation is created from this tab
     function handleRefresh() {
       fetchConversations()
     }
     window.addEventListener("conversation-created", handleRefresh)
     return () => window.removeEventListener("conversation-created", handleRefresh)
-  }, [])
+  }, [fetchConversations])
+
+  // Re-fetch when events arrive from other clients (voice app)
+  useRealtimeEvents({
+    onConversationCreated: () => {
+      fetchConversations()
+    },
+  })
 
   return (
     <Sidebar>

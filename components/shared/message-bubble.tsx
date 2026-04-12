@@ -3,7 +3,7 @@
 import { useState } from "react"
 import ReactMarkdown from "react-markdown"
 import rehypeHighlight from "rehype-highlight"
-import { Copy, Check, User, Bot } from "lucide-react"
+import { Copy, Check, User, Bot, Loader2 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import type { Message } from "@/types"
@@ -15,6 +15,7 @@ interface MessageBubbleProps {
 
 export function MessageBubble({ message, isStreaming = false }: MessageBubbleProps) {
   const isUser = message.role === "user"
+  const isWaiting = isStreaming && !message.content
 
   return (
     <div
@@ -42,7 +43,12 @@ export function MessageBubble({ message, isStreaming = false }: MessageBubblePro
             : "bg-muted text-foreground",
         )}
       >
-        {isUser ? (
+        {isWaiting ? (
+          <div className="flex items-center gap-2 text-muted-foreground" role="status">
+            <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
+            <span className="text-sm">Thinking…</span>
+          </div>
+        ) : isUser ? (
           <p className="whitespace-pre-wrap">{message.content}</p>
         ) : (
           <div className="prose prose-sm dark:prose-invert max-w-none">
@@ -63,7 +69,7 @@ export function MessageBubble({ message, isStreaming = false }: MessageBubblePro
             </ReactMarkdown>
           </div>
         )}
-        {isStreaming && (
+        {isStreaming && message.content && (
           <span className="inline-block w-2 h-4 ml-1 bg-current motion-safe:animate-pulse" aria-label="Generating response" />
         )}
       </div>

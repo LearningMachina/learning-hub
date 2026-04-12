@@ -6,6 +6,7 @@ import {
   getConversation,
   addMessage,
 } from "@/lib/db/queries"
+import { eventBus } from "@/lib/events"
 
 export async function POST(request: NextRequest) {
   let body: unknown
@@ -51,7 +52,19 @@ export async function POST(request: NextRequest) {
     }
 
     // Store user message
-    await addMessage(convId, "user", question)
+    const userMsg = await addMessage(convId, "user", question)
+
+    if (isNew) {
+      eventBus.emit({
+        type: "conversation:created",
+        conversationId: convId,
+      })
+    }
+    eventBus.emit({
+      type: "conversation:updated",
+      conversationId: convId,
+      message: { id: userMsg.id, role: "user", content: question },
+    })
 
     // Get context for follow-up conversations
     const context =
@@ -83,6 +96,17 @@ export async function POST(request: NextRequest) {
 
           // Store completed answer
           const msg = await addMessage(finalConvId, "assistant", fullAnswer, finalModel)
+
+          eventBus.emit({
+            type: "conversation:updated",
+            conversationId: finalConvId,
+            message: {
+              id: msg.id,
+              role: "assistant",
+              content: fullAnswer,
+              model: finalModel,
+            },
+          })
 
           controller.enqueue(
             encoder.encode(
